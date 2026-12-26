@@ -769,3 +769,19 @@ fn umlaut() {
         .match_list(paths, &mut matcher);
     assert_eq!(matches.len(), 2);
 }
+
+#[test]
+fn unicode_scores_like_ascii() {
+    let mut matcher = Matcher::new(Config::DEFAULT);
+    let mut find = |haystack: &str, needle: &str| {
+        let haystack = crate::Utf32String::from(haystack);
+        let needle = crate::Utf32String::from(needle);
+        let mut indices = Vec::new();
+        let score = matcher.substring_indices(haystack.slice(..), needle.slice(..), &mut indices);
+        (score.unwrap(), indices)
+    };
+    for (haystack, needle) in [("ab b", "b"), ("tab-bar", "b"), ("abc bcd x", "bc")] {
+        let unicode = haystack.replacen('a', "ä", 1);
+        assert_eq!(find(&unicode, needle), find(haystack, needle), "{unicode}");
+    }
+}
